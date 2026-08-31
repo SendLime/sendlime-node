@@ -261,6 +261,72 @@ describe("error handling", () => {
   });
 });
 
+describe("verify.sendCode", () => {
+  it("sends POST to /verify with params", async () => {
+    const data = { request_id: "vrf_1", to: "+8801234567890", channel: "sms", status: "pending", expires_in: 300 };
+    const fetch = mockFetch({ success: true, data });
+    const client = new SendLime("sl_live_test", { fetch });
+
+    const result = await client.verify.sendCode({
+      phone_number: "+8801234567890",
+      channel: "sms",
+    });
+
+    const [url, opts] = fetch.mock.calls[0];
+    expect(url).toBe("https://api.sendlime.com/api/v2/verify");
+    expect(opts.method).toBe("POST");
+    expect(JSON.parse(opts.body)).toEqual({
+      phone_number: "+8801234567890",
+      channel: "sms",
+    });
+    expect(result.request_id).toBe("vrf_1");
+    expect(result.expires_in).toBe(300);
+  });
+
+  it("passes optional params", async () => {
+    const data = { request_id: "vrf_2", to: "+8801234567890", channel: "whatsapp", status: "pending", expires_in: 600 };
+    const fetch = mockFetch({ success: true, data });
+    const client = new SendLime("sl_live_test", { fetch });
+
+    await client.verify.sendCode({
+      phone_number: "+8801234567890",
+      channel: "whatsapp",
+      code_length: 4,
+      expiry: 600,
+      locale: "bn-bd",
+      brand_id: "brand_1",
+    });
+
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.code_length).toBe(4);
+    expect(body.expiry).toBe(600);
+    expect(body.locale).toBe("bn-bd");
+    expect(body.brand_id).toBe("brand_1");
+  });
+});
+
+describe("verify.checkCode", () => {
+  it("sends POST to /verify/check", async () => {
+    const data = { request_id: "vrf_1", to: "+8801234567890", status: "verified", verified_at: "2025-01-01T00:00:00Z" };
+    const fetch = mockFetch({ success: true, data });
+    const client = new SendLime("sl_live_test", { fetch });
+
+    const result = await client.verify.checkCode({
+      request_id: "vrf_1",
+      code: "123456",
+    });
+
+    const [url, opts] = fetch.mock.calls[0];
+    expect(url).toBe("https://api.sendlime.com/api/v2/verify/check");
+    expect(opts.method).toBe("POST");
+    expect(JSON.parse(opts.body)).toEqual({
+      request_id: "vrf_1",
+      code: "123456",
+    });
+    expect(result.status).toBe("verified");
+  });
+});
+
 describe("custom baseUrl", () => {
   it("uses custom base URL", async () => {
     const fetch = mockFetch({ success: true, data: { balance: 100, currency: "BDT" } });

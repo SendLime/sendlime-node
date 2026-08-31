@@ -220,6 +220,37 @@ export interface RetryWebhookResponse {
   data: WebhookLog | null;
 }
 
+// ── Verify ──
+
+export interface SendCodeParams {
+  phone_number: string;
+  brand_id?: string;
+  channel?: Channel;
+  code_length?: number;
+  expiry?: number;
+  locale?: "en-us" | "bn-bd";
+}
+
+export interface SendCodeResponse {
+  request_id: string;
+  to: string;
+  channel: Channel;
+  status: "pending";
+  expires_in: number;
+}
+
+export interface CheckCodeParams {
+  request_id: string;
+  code: string;
+}
+
+export interface CheckCodeResponse {
+  request_id: string;
+  to: string;
+  status: "verified";
+  verified_at: string;
+}
+
 // ── Error response shapes ──
 
 export interface ApiErrorBody {

@@ -25,5 +25,9 @@ export type {
   WebhookLog,
   ListWebhookLogsResponse,
   RetryWebhookResponse,
+  SendCodeParams,
+  SendCodeResponse,
+  CheckCodeParams,
+  CheckCodeResponse,
   ApiErrorBody,
 } from "./types.js";

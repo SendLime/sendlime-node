@@ -3,6 +3,8 @@ import type {
   ApiErrorBody,
   Balance,
   BatchDetail,
+  CheckCodeParams,
+  CheckCodeResponse,
   GetMessageResponse,
   ListMessagesParams,
   ListMessagesResponse,
@@ -11,6 +13,8 @@ import type {
   PricingEntry,
   PricingParams,
   RetryWebhookResponse,
+  SendCodeParams,
+  SendCodeResponse,
   SendLimeOptions,
   SendMessageParams,
   SendMessageResponse,
@@ -30,6 +34,7 @@ export class SendLime {
   public readonly senders: Senders;
   public readonly pricing: Pricing;
   public readonly webhooks: Webhooks;
+  public readonly verify: Verify;
 
   constructor(apiKey: string, options: SendLimeOptions = {}) {
     if (!apiKey || !apiKey.startsWith("sl_live_")) {
@@ -48,6 +53,7 @@ export class SendLime {
     this.senders = new Senders(this);
     this.pricing = new Pricing(this);
     this.webhooks = new Webhooks(this);
+    this.verify = new Verify(this);
   }
 
   /** @internal */
@@ -198,5 +204,27 @@ class Webhooks {
       "POST",
       `/webhooks/logs/${encodeURIComponent(id)}/retry`
     );
+  }
+}
+
+class Verify {
+  constructor(private client: SendLime) {}
+
+  async sendCode(params: SendCodeParams): Promise<SendCodeResponse> {
+    const res = await this.client._request<{ data: SendCodeResponse }>(
+      "POST",
+      "/verify",
+      params
+    );
+    return res.data;
+  }
+
+  async checkCode(params: CheckCodeParams): Promise<CheckCodeResponse> {
+    const res = await this.client._request<{ data: CheckCodeResponse }>(
+      "POST",
+      "/verify/check",
+      params
+    );
+    return res.data;
   }
 }
